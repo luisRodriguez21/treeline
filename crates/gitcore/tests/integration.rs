@@ -121,7 +121,7 @@ fn auth_env_shape() {
         kind: ProviderKind::Github,
         host: "github.com".into(),
         api_url: "https://api.github.com".into(),
-        username: "luis".into(),
+        username: "test-user".into(),
         emails: vec![],
     };
     let env = remote_ops::auth_env(&[(acc, "tok".into())]);
