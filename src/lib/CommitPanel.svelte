@@ -116,7 +116,7 @@
 </aside>
 
 <style>
-  .panel { width: 400px; flex: none; display: flex; flex-direction: column; background: var(--panel); min-height: 0; }
+  .panel { width: 400px; flex: none; display: flex; flex-direction: column; background: var(--panel); min-height: 0; overflow: hidden; }
   .pending { border: 0; border-radius: 0; background: #1d3a66; color: var(--fg); padding: 10px 14px; font-size: 12px; justify-content: flex-start; }
   .vc { margin-left: auto; padding: 3px 9px; border: 1px solid var(--blue); border-radius: 5px; font-weight: 600; }
   .meta { padding: 14px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px; }

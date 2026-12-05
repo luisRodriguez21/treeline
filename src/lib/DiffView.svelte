@@ -85,6 +85,8 @@
   const p = $derived(splitPath(t?.path ?? ""));
 </script>
 
+<svelte:window onkeydown={(e) => { if (e.key === "Escape" && !(e.target as HTMLElement).closest("input, textarea")) app.diff = null; }} />
+
 {#snippet code(l: import("./util").RenderLine | null, side: "old" | "new" | "both")}
   {#if l}
     <span class="sign">{l.kind === "add" ? "+" : l.kind === "del" ? "−" : ""}</span>{#if l.seg}{l.seg.pre}<mark class={l.kind}>{l.seg.mid}</mark>{l.seg.post}{:else}{l.text}{/if}
@@ -159,7 +161,7 @@
 </div>
 
 <style>
-  .diff { flex: 1; display: flex; flex-direction: column; min-width: 0; border-right: 1px solid var(--border); outline: none; }
+  .diff { flex: 1; min-height: 0; display: flex; flex-direction: column; min-width: 0; border-right: 1px solid var(--border-2); outline: none; }
   header { display: flex; align-items: center; gap: 10px; padding: 9px 14px; border-bottom: 1px solid var(--border); background: var(--panel); font: 13px var(--mono); }
   .path { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .dir { color: var(--dim); }

@@ -87,7 +87,10 @@
         {:else}
           <p class="empty">No accounts yet. SSH keys and Keychain logins you already use keep working.</p>
         {/each}
-        <button class="ghost link" onclick={() => (app.modal = "accounts")}>+ Connect GitHub or GitLab</button>
+        <div class="connect">
+          <button onclick={() => { app.accountKind = "github"; app.modal = "accounts"; }}><span class="prov">GH</span> Connect GitHub</button>
+          <button onclick={() => { app.accountKind = "gitlab"; app.modal = "accounts"; }}><span class="prov gitlab"><Icon name="gitlab" size={13} /></span> Connect GitLab</button>
+        </div>
 
         <h2 class="mt">COMMIT IDENTITY</h2>
         <div class="ident">
@@ -130,7 +133,9 @@
   .who { flex: 1; min-width: 0; display: flex; flex-direction: column; }
   .who span { color: var(--muted); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .okdot { color: var(--green); font-size: 11px; }
-  .link { color: var(--blue); padding-left: 2px; }
+  .connect { display: flex; gap: 8px; margin-top: 4px; }
+  .connect button { font-size: 12px; padding: 4px 10px 4px 5px; }
+  .connect .prov { width: 22px; height: 22px; }
   .ident { display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; }
   .ident span { color: var(--muted); }
   .mail { font-family: var(--mono); font-size: 12px; }

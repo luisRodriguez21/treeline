@@ -25,7 +25,6 @@ export function layoutGraph(commits: Commit[]): GraphLayout {
 
   const lanes: (string | null)[] = [];
   const laneColor: number[] = [];
-  let nextColor = 0;
   const cols: number[] = [];
   const colors: number[] = [];
   const pending: { fromRow: number; fromCol: number; lane: number; sha: string; color: number }[] = [];
@@ -40,7 +39,7 @@ export function layoutGraph(commits: Commit[]): GraphLayout {
     if (col === -1) {
       col = freeLane();
       lanes[col] = c.sha;
-      laneColor[col] = nextColor++;
+      laneColor[col] = col;
     }
     // Otros carriles que esperaban este mismo commit terminan aquí.
     for (let i = 0; i < lanes.length; i++) if (i !== col && lanes[i] === c.sha) lanes[i] = null;
@@ -59,7 +58,7 @@ export function layoutGraph(commits: Commit[]): GraphLayout {
       if (lane === -1) {
         lane = freeLane();
         lanes[lane] = p;
-        laneColor[lane] = nextColor++;
+        laneColor[lane] = lane;
       }
       pending.push({ fromRow: row, fromCol: col, lane, sha: p, color: laneColor[lane] });
     }
@@ -74,7 +73,7 @@ export function layoutGraph(commits: Commit[]): GraphLayout {
   return { cols, colors, edges, width };
 }
 
-export const PALETTE = ["#4f9cf9", "#f59e0b", "#22c55e", "#e05df0", "#ef4444", "#14b8a6", "#a78bfa", "#f97316"];
+export const PALETTE = ["#22b8e6", "#e05df0", "#f59e0b", "#22c55e", "#4f7df9", "#ef4444", "#eab308", "#a78bfa", "#14b8a6"];
 export const laneColor = (i: number) => PALETTE[i % PALETTE.length];
 
 /** Ruta SVG de una arista con curvas suaves al cambiar de carril. */

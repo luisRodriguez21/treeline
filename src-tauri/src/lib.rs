@@ -252,6 +252,11 @@ async fn checkout_remote(repo: String, remote_branch: String, local_name: String
 }
 
 #[tauri::command]
+async fn incoming_shas(repo: String) -> CmdResult<Vec<String>> {
+    blocking(move || Ok(log::incoming_shas(&Repo::new(repo)))).await
+}
+
+#[tauri::command]
 async fn get_graph(repo: String, limit: Option<u32>) -> CmdResult<Vec<log::Commit>> {
     blocking(move || log::graph(&Repo::new(repo), limit.unwrap_or(800))).await
 }
@@ -278,6 +283,19 @@ fn open_terminal(repo: String) -> CmdResult<()> {
     #[cfg(not(target_os = "macos"))]
     let r = std::process::Command::new("x-terminal-emulator").current_dir(&repo).spawn();
     r.map(|_| ()).map_err(|e| Error::msg(format!("Could not open a terminal: {e}")))
+}
+
+/// Opens an https page in the default browser (used for "create a token" links).
+#[tauri::command]
+fn open_url(url: String) -> CmdResult<()> {
+    if !url.starts_with("https://") || url.chars().any(|c| c.is_whitespace()) {
+        return Err(Error::msg("Only https links can be opened"));
+    }
+    #[cfg(target_os = "macos")]
+    let r = std::process::Command::new("open").arg(&url).spawn();
+    #[cfg(not(target_os = "macos"))]
+    let r = std::process::Command::new("xdg-open").arg(&url).spawn();
+    r.map(|_| ()).map_err(|e| Error::msg(format!("Could not open the browser: {e}")))
 }
 
 // ---------- Stash ----------
@@ -430,6 +448,7 @@ pub fn run() {
             last_message,
             create_branch,
             open_terminal,
+            open_url,
             discard,
             apply_patch,
             get_identity,
@@ -442,6 +461,7 @@ pub fn run() {
             checkout,
             checkout_remote,
             get_graph,
+            incoming_shas,
             commit_details,
             stash_list,
             stash_push,

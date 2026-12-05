@@ -17,7 +17,7 @@
 <p align="center">
   <a href="#-features">Features</a> ·
   <a href="#-screenshots">Screenshots</a> ·
-  <a href="#-getting-started">Getting started</a> ·
+  <a href="#-install">Install</a> ·
   <a href="#-built-to-be-safe">Safety</a> ·
   <a href="#-roadmap">Roadmap</a>
 </p>
@@ -46,7 +46,7 @@ shipping clean commits.
 - Commit graph of every branch, remote and tag, with author avatars
 - Branch labels that tell you what's current, local or remote
 - Stashes drawn right where they belong in history
-- Ahead / behind counts for every local branch
+- Ahead / behind counts for every local branch, and incoming commits you haven't pulled marked with ↓
 - Commit details: message, author, parents, changed files
 - Auto-fetch on open and every 5 minutes, live refresh on file changes
 - Repo tabs and recent repositories
@@ -75,44 +75,66 @@ Edit that part by hand. **Save** writes the file and stages it. You decide when 
 
 ## 📸 Screenshots
 
-<p align="center"><img src="docs/graph.png" alt="Commit graph with branches, remotes and commit details"></p>
-<p align="center"><sub>The graph: every branch and remote, who did what, and the details of any commit.</sub></p>
+<p align="center"><img src="docs/graph.png" alt="Commit graph with branches, remotes and pending changes"></p>
+<p align="center"><sub>Every branch and remote at a glance. Your work in progress sits right on top of your branch, and anything above it is new work from your team you haven't pulled yet (marked ↓).</sub></p>
+
+<p align="center"><img src="docs/incoming.png" alt="Details of an incoming commit"></p>
+<p align="center"><sub>Click an incoming commit to see what a teammate pushed before you pull it.</sub></p>
 
 <p align="center"><img src="docs/conflicts.png" alt="Conflict editor with A, B and output panes"></p>
 <p align="center"><sub>Resolving a merge conflict: take A, B, or both in the order you choose.</sub></p>
 
-<p align="center"><img src="docs/diff.png" alt="Diff view with hunk staging"></p>
-<p align="center"><sub>Line-by-line diff with per-hunk stage and discard.</sub></p>
+<p align="center"><img src="docs/diff.png" alt="Side-by-side diff with hunk staging"></p>
+<p align="center"><sub>Side-by-side diff with intra-line highlights and per-hunk stage and discard.</sub></p>
 
 <p align="center"><img src="docs/home.png" alt="Home screen" width="80%"></p>
-<p align="center"><sub>Open, clone or create a repository, and manage accounts and commit identity.</sub></p>
+<p align="center"><sub>Open, clone or create a repository, connect GitHub or GitLab, and set your commit identity.</sub></p>
 
-## 🏁 Getting started
+## 📦 Install
 
-**Requirements:** macOS, Xcode command line tools, [Rust](https://rustup.rs) and Node 20+.
+Treeline isn't on the App Store yet, so you build it once on your Mac. It takes a few minutes the first time.
+
+**1. Install the tools (once)**
 
 ```bash
-xcode-select --install          # git + Apple compilers (once)
-git clone <this repo> && cd treeline
+xcode-select --install                                           # git + Apple compilers
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh   # Rust
+brew install node                                                # Node 20+ (or from nodejs.org)
+```
+
+Open a new terminal afterwards (or run `source "$HOME/.cargo/env"`) so `cargo` is found.
+
+**2. Build and install the app**
+
+```bash
+git clone https://github.com/luisRodriguez21/treeline.git
+cd treeline
 npm install
-npm run tauri dev               # run in development
+npm run install:mac
 ```
 
-Build the app:
+That builds `Treeline.app` and copies it to **Applications**. Open it from Launchpad or Spotlight
+like any other app and keep it in the Dock. You don't need the terminal open anymore.
+
+To update later: `git pull && npm run install:mac`.
+
+> Want a `.dmg` to share instead? Run `npm run build:mac`; it ends up in
+> `target/release/bundle/dmg/`. The app isn't signed with an Apple Developer ID, so on another Mac
+> the first launch needs right-click → **Open** (or *System Settings → Privacy & Security → Open Anyway*).
+
+## 🛠 Development
 
 ```bash
-npm run tauri build             # Treeline.app and .dmg in target/release/bundle/
+npm install
+npm run tauri dev       # hot-reloading dev build
+cargo test -p gitcore   # Git core tests
+npm run check           # type check the UI
 ```
 
-Run the Git core tests:
+## 🔑 Connecting GitHub and GitLab
 
-```bash
-cargo test -p gitcore
-```
-
-### Connecting GitHub and GitLab
-
-From the home screen, choose **Connect GitHub or GitLab** and paste a personal access token.
+From the home screen, choose **Connect GitHub** or **Connect GitLab**. The *Create token* button opens
+the provider's page with the right permissions already ticked; generate the token, copy it and paste it in.
 It's used to list your repositories, clone private ones, and as an HTTPS fallback after your own
 SSH keys and Keychain logins. Heroku needs nothing extra: it's a normal Git remote that uses what
 `heroku login` saved.

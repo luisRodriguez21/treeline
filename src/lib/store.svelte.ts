@@ -29,6 +29,8 @@ class AppStore {
   branches = $state<Branches>({ local: [], remotes: [] });
   stashes = $state<StashEntry[]>([]);
   graph = $state<Commit[]>([]);
+  /** Upstream commits not pulled yet. */
+  incoming = $state<Set<string>>(new Set());
   identity = $state<Identity | null>(null);
   remoteState = $state<Record<string, RemoteState>>({});
   lastFetch = $state<number | null>(null);
@@ -39,6 +41,8 @@ class AppStore {
   toasts = $state<Toast[]>([]);
   modal = $state<null | "clone" | "accounts" | "identity">(null);
   version = $state(0);
+  /** Which provider the accounts dialog opens on. */
+  accountKind = $state<"github" | "gitlab">("github");
 
   private toastId = 0;
   private fetchTimer: ReturnType<typeof setInterval> | null = null;
@@ -121,11 +125,11 @@ class AppStore {
     if (!r || this.refreshing) return;
     this.refreshing = true;
     try {
-      const [status, branches, stashes, graph, identity] = await Promise.all([
-        api.status(r), api.branches(r), api.stashList(r), api.graph(r, 2000), api.identity(r),
+      const [status, branches, stashes, graph, identity, inc] = await Promise.all([
+        api.status(r), api.branches(r), api.stashList(r), api.graph(r, 2000), api.identity(r), api.incomingShas(r),
       ]);
       if (r !== this.repo?.path) return;
-      Object.assign(this, { status, branches, stashes, graph, identity });
+      Object.assign(this, { status, branches, stashes, graph, identity, incoming: new Set(inc) });
       this.version++;
     } catch (e) {
       this.toast("error", errText(e));

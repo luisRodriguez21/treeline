@@ -85,7 +85,7 @@
 </nav>
 
 <style>
-  .side { width: 264px; flex: none; overflow: auto; background: var(--side); border-right: 1px solid var(--border); padding: 10px 0 24px; }
+  .side { width: 264px; flex: none; overflow: auto; background: var(--side); border-right: 1px solid var(--border-2); padding: 10px 0 24px; }
   .filter { margin: 0 12px 6px; width: calc(100% - 24px); font-size: 12px; }
   .sec { display: flex; align-items: center; gap: 6px; width: 100%; background: none; border: 0; border-radius: 0; color: var(--muted); font: 600 11px var(--sans); letter-spacing: .06em; padding: 12px 14px 5px; }
   .n { margin-left: auto; color: var(--blue); font-weight: 600; letter-spacing: 0; }

@@ -1,20 +1,20 @@
 :root {
   --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, "Helvetica Neue", sans-serif;
   --mono: "SF Mono", ui-monospace, "JetBrains Mono", Menlo, monospace;
-  --bg: #111318;
-  --bg-deep: #0b0d11;
-  --panel: #151820;
-  --side: #12151b;
-  --raised: #1b1f27;
-  --input: #0e1014;
-  --border: #262b35;
-  --border-2: #2f3541;
-  --fg: #e7e9ee;
-  --fg-2: #c9d0dc;
-  --muted: #9aa3b2;
-  --dim: #8790a0;
-  --hover: #ffffff0a;
-  --sel: #1a2b45;
+  --bg: #16181d;
+  --bg-deep: #15171c;
+  --panel: #242830;
+  --side: #22262e;
+  --raised: #2a2f39;
+  --input: #17191f;
+  --border: #313742;
+  --border-2: #444c5a;
+  --fg: #dde1e8;
+  --fg-2: #c3c9d3;
+  --muted: #a2aab7;
+  --dim: #8d95a3;
+  --hover: #ffffff0f;
+  --sel: #26395a;
   --primary: #2b73e6;
   --blue: #7fb2ff;
   --green: #6ee7a0;
@@ -26,6 +26,7 @@
   --add-hl: #1f6b3e;
   --del-hl: #7a2a2a;
   --hunk: #162034;
+  --raised-2: #252a33;
   color-scheme: dark;
 }
 

@@ -3,7 +3,7 @@ use serde::Serialize;
 use crate::diff::{parse_patch, DiffFile};
 use crate::{Repo, Result};
 
-const FMT: &str = "--format=%H%x1f%P%x1f%an%x1f%ae%x1f%at%x1f%s%x1f%D%x1e";
+const FMT: &str = "--format=%H%x1f%P%x1f%an%x1f%ae%x1f%at%x1f%s%x1f%D%x1f%b%x1e";
 
 #[derive(Debug, Clone, Serialize, PartialEq)]
 pub struct RefLabel {
@@ -20,6 +20,9 @@ pub struct Commit {
     pub email: String,
     pub time: i64,
     pub subject: String,
+    /// Commit body on one line (paragraph lines joined with " | "), trimmed for the list.
+    #[serde(default)]
+    pub body: String,
     pub refs: Vec<RefLabel>,
 }
 
@@ -60,6 +63,11 @@ fn parse_refs(d: &str, remotes: &[String]) -> Vec<RefLabel> {
     out
 }
 
+fn one_line(body: &str) -> String {
+    let s = body.lines().map(str::trim).filter(|l| !l.is_empty()).collect::<Vec<_>>().join(" | ");
+    s.chars().take(240).collect()
+}
+
 pub fn parse_log(out: &str, remotes: &[String]) -> Vec<Commit> {
     out.split('\x1e')
         .map(|r| r.trim_start_matches('\n'))
@@ -77,12 +85,20 @@ pub fn parse_log(out: &str, remotes: &[String]) -> Vec<Commit> {
                 time: f[4].parse().unwrap_or(0),
                 subject: f[5].into(),
                 refs: parse_refs(f[6].trim_end(), remotes),
+                body: f.get(7).map(|b| one_line(b)).unwrap_or_default(),
             })
         })
         .collect()
 }
 
 /// Commits de todas las ramas locales y remotas para dibujar el grafo.
+/// Commits on the upstream of the current branch that are not in HEAD yet (what a pull would bring).
+pub fn incoming_shas(repo: &Repo) -> Vec<String> {
+    repo.run(&["rev-list", "--max-count=500", "HEAD..@{upstream}", "--"])
+        .map(|s| s.lines().map(|l| l.trim().to_string()).filter(|l| !l.is_empty()).collect())
+        .unwrap_or_default()
+}
+
 pub fn graph(repo: &Repo, limit: u32) -> Result<Vec<Commit>> {
     if repo.run(&["rev-parse", "--verify", "-q", "HEAD"]).is_err()
         && repo.run(&["for-each-ref", "--count=1", "refs/"])?.trim().is_empty()
@@ -90,7 +106,7 @@ pub fn graph(repo: &Repo, limit: u32) -> Result<Vec<Commit>> {
         return Ok(Vec::new()); // repo vacío
     }
     let n = format!("-n{limit}");
-    let mut args = vec!["log", "--branches", "--remotes", "--tags", "--topo-order", &n, FMT];
+    let mut args = vec!["log", "--branches", "--remotes", "--tags", "--date-order", &n, FMT];
     if repo.run(&["rev-parse", "--verify", "-q", "HEAD"]).is_ok() {
         args.push("HEAD"); // incluye HEAD separado (detached)
     }

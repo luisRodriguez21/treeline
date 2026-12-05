@@ -142,11 +142,14 @@
     <div class="banner">A {st.operation} is in progress. Resolve conflicts, stage the files and commit.</div>
   {/if}
 
-  <div class="lists">
-    {#if conflicted.length}
+  {#if conflicted.length}
+    <div class="box conflicts">
       <div class="sh"><b>Conflicts</b><span class="cnt">{conflicted.length}</span></div>
-      {@render list("conflicted", conflicted)}
-    {/if}
+      <div class="scrollbox">{@render list("conflicted", conflicted)}</div>
+    </div>
+  {/if}
+  <!-- Unstaged and Staged always split the space in half, each with its own scroll. -->
+  <div class="box">
     <div class="sh">
       <b>Unstaged</b><span class="cnt">{unstaged.length}</span>
       <button class="ok small" disabled={!unstaged.length || unstaged.length === protectedCount} onclick={stageAll}
@@ -154,15 +157,20 @@
         Stage all{protectedCount ? ` (${unstaged.length - protectedCount})` : ""}
       </button>
     </div>
-    {@render list("unstaged", unstaged)}
-    {#if !unstaged.length}<div class="hint">Working tree clean</div>{/if}
-
+    <div class="scrollbox">
+      {@render list("unstaged", unstaged)}
+      {#if !unstaged.length}<div class="hint">Working tree clean</div>{/if}
+    </div>
+  </div>
+  <div class="box">
     <div class="sh">
       <b>Staged</b><span class="cnt">{staged.length}</span>
       <button class="ghost small link" disabled={!staged.length} onclick={() => app.run(null, (r) => api.unstageAll(r))}>Unstage all</button>
     </div>
-    {@render list("staged", staged)}
-    {#if !staged.length}<div class="hint">Double-click a file or press + to stage it</div>{/if}
+    <div class="scrollbox">
+      {@render list("staged", staged)}
+      {#if !staged.length}<div class="hint">Double-click a file or press + to stage it</div>{/if}
+    </div>
   </div>
 
   <div class="commit">
@@ -186,12 +194,14 @@
 </aside>
 
 <style>
-  .panel { width: 400px; flex: none; display: flex; flex-direction: column; background: var(--panel); min-height: 0; }
+  .panel { width: 400px; flex: none; display: flex; flex-direction: column; background: var(--panel); min-height: 0; overflow: hidden; }
   .top { display: flex; align-items: center; gap: 8px; padding: 11px 14px; border-bottom: 1px solid var(--border); }
   .br { padding: 2px 8px; border-radius: 5px; background: #1d3a66; color: #cfe1ff; font-weight: 600; font-size: 12px; max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .banner { margin: 10px 12px 0; padding: 8px 10px; border-radius: 7px; background: #2a2112; border: 1px solid #5a4520; color: #f5d08a; font-size: 12px; }
-  .lists { flex: 1; overflow: auto; min-height: 0; padding-bottom: 8px; }
-  .sh { display: flex; align-items: center; gap: 8px; padding: 12px 14px 6px; position: sticky; top: 0; background: var(--panel); z-index: 1; }
+  .box { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; border-top: 1px solid var(--border); }
+  .box.conflicts { flex: 0 1 auto; max-height: 30%; }
+  .scrollbox { flex: 1; min-height: 0; overflow: auto; padding-bottom: 6px; }
+  .sh { display: flex; align-items: center; gap: 8px; padding: 9px 14px; flex: none; background: var(--raised-2, #20242c); border-bottom: 1px solid var(--border); }
   .cnt { color: var(--muted); }
   .small { margin-left: auto; padding: 4px 10px; font-size: 12px; }
   .link { color: var(--blue); }
@@ -208,7 +218,7 @@
   .file:hover .act { opacity: 1; }
   .gdir { padding: 6px 14px 2px; color: var(--muted); font: 11px var(--mono); }
   .hint { padding: 4px 14px; color: var(--dim); font-size: 12px; }
-  .commit { border-top: 1px solid var(--border); padding: 12px 14px; display: flex; flex-direction: column; gap: 9px; background: #13161c; }
+  .commit { border-top: 1px solid var(--border); padding: 12px 14px; display: flex; flex-direction: column; gap: 9px; background: var(--raised-2); }
   .who { padding: 2px 0; font-size: 12px; font-weight: 400; justify-content: flex-start; min-width: 0; }
   .wn { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--fg-2); }
   .ver { margin-left: auto; color: #8be3a6; white-space: nowrap; }

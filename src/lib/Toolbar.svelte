@@ -163,7 +163,7 @@
 <style>
   .bar { flex: none; position: relative; }
   .tabs { height: 38px; display: flex; align-items: stretch; background: var(--bg-deep); border-bottom: 1px solid var(--border); padding-left: 78px; }
-  .tab { display: flex; align-items: center; border-right: 1px solid #1c2028; color: var(--muted); }
+  .tab { display: flex; align-items: center; border-right: 1px solid var(--border); color: var(--muted); }
   .tab.on { background: var(--panel); color: var(--fg); }
   .tabbtn { background: none; border: 0; border-radius: 0; color: inherit; padding: 0 6px 0 16px; height: 100%; font-weight: 500; }
   .tab.on .tabbtn { font-weight: 600; }

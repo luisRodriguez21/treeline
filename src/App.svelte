@@ -75,8 +75,8 @@
 
 <style>
   .shell { height: 100vh; display: flex; flex-direction: column; }
-  .main { flex: 1; min-height: 0; display: flex; }
-  .center { flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--bg); }
+  .main { flex: 1; min-height: 0; display: flex; overflow: hidden; }
+  .center { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; background: var(--bg); overflow: hidden; }
   footer { height: 26px; flex: none; display: flex; align-items: center; gap: 16px; padding: 0 12px; background: var(--bg-deep); border-top: 1px solid var(--border); color: var(--dim); font-size: 11px; }
   .remotes { display: flex; gap: 12px; }
   .rs { display: flex; align-items: center; gap: 5px; }

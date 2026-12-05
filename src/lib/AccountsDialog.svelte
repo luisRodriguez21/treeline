@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { invoke } from "@tauri-apps/api/core";
   import { ask } from "@tauri-apps/plugin-dialog";
   import { api, type ProviderKind } from "./api";
   import Icon from "./Icon.svelte";
@@ -6,22 +7,32 @@
   import { app } from "./store.svelte";
   import { errText } from "./util";
 
-  let kind = $state<ProviderKind>("github");
+  let kind = $state<ProviderKind>(app.accountKind);
   let selfManaged = $state(false);
-  let host = $state("");
+  let host_ = $state("");
   let token = $state("");
   let saving = $state(false);
 
+  const host = $derived(kind === "gitlab" && selfManaged ? host_.trim().replace(/^https?:\/\//, "").replace(/\/.*$/, "") : kind === "gitlab" ? "gitlab.com" : "github.com");
   const help = $derived(
     kind === "github"
-      ? { where: "GitHub → Settings → Developer settings → Personal access tokens", scopes: "repo, read:user, user:email (fine-grained: Contents read/write, Metadata read)" }
-      : { where: "GitLab → Preferences → Access tokens", scopes: "read_user, read_api, read_repository, write_repository" },
+      ? {
+          steps: "GitHub → Settings → Developer settings → Personal access tokens → Tokens (classic) → Generate new token (classic).",
+          scopes: "repo, read:user, user:email",
+          url: "https://github.com/settings/tokens/new?scopes=repo,read:user,user:email&description=Treeline",
+        }
+      : {
+          steps: "GitLab → Preferences (your avatar) → Access tokens → Add new token.",
+          scopes: "read_user, read_api, read_repository, write_repository",
+          url: `https://${host}/-/user_settings/personal_access_tokens?name=Treeline&scopes=read_user,read_api,read_repository,write_repository`,
+        },
   );
+
 
   async function connect() {
     saving = true;
     try {
-      app.settings = await api.addAccount(kind, kind === "gitlab" && selfManaged ? host.trim() : "", token.trim());
+      app.settings = await api.addAccount(kind, kind === "gitlab" && selfManaged ? host_.trim() : "", token.trim());
       const acc = app.settings.accounts[app.settings.accounts.length - 1];
       token = "";
       app.toast("ok", `Connected ${acc?.username} on ${acc?.host}`);
@@ -69,13 +80,16 @@
         {/if}
       </div>
       {#if kind === "gitlab" && selfManaged}
-        <label>Server <input bind:value={host} placeholder="gitlab.yourcompany.com" /></label>
+        <label>Server <input bind:value={host_} placeholder="gitlab.yourcompany.com" /></label>
       {/if}
       <label>Personal access token
         <input type="password" bind:value={token} placeholder={kind === "github" ? "ghp_… or github_pat_…" : "glpat-…"} autocomplete="off" />
       </label>
-      <p class="help">Create one in <b>{help.where}</b>. Scopes: <code>{help.scopes}</code>.</p>
-      <button class="primary" disabled={!token.trim() || (kind === "gitlab" && selfManaged && !host.trim()) || saving} onclick={connect}>
+      <div class="steps">
+        <button class="small" disabled={kind === "gitlab" && selfManaged && !host_.trim()} onclick={() => invoke("open_url", { url: help.url }).catch((e) => app.toast("error", errText(e)))}>Create token on {host} ↗</button>
+        <p class="help">Opens the page with the right permissions already ticked. Generate it, copy it and paste it above.<br>Manual path: {help.steps} Scopes: <code>{help.scopes}</code>.</p>
+      </div>
+      <button class="primary" disabled={!token.trim() || (kind === "gitlab" && selfManaged && !host_.trim()) || saving} onclick={connect}>
         {saving ? "Verifying…" : "Connect account"}
       </button>
     </div>
@@ -101,6 +115,7 @@
   .form { display: flex; flex-direction: column; gap: 12px; padding: 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--side); }
   .row { display: flex; gap: 8px; flex-wrap: wrap; }
   label { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--muted); }
+  .steps { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
   .help { margin: 0; font-size: 11px; color: var(--muted); line-height: 1.5; }
   code { font-family: var(--mono); font-size: 11px; color: var(--fg-2); }
   .info { display: flex; gap: 10px; color: var(--green); align-items: flex-start; }

@@ -15,7 +15,7 @@ export interface DiffFile {
   additions: number; deletions: number; truncated: boolean; hunks: Hunk[];
 }
 export interface RefLabel { name: string; kind: "head" | "local" | "remote" | "tag" }
-export interface Commit { sha: string; parents: string[]; author: string; email: string; time: number; subject: string; refs: RefLabel[] }
+export interface Commit { sha: string; parents: string[]; author: string; email: string; time: number; subject: string; body?: string; refs: RefLabel[] }
 export interface CommitDetails { sha: string; parents: string[]; author: string; email: string; time: number; message: string; files: DiffFile[] }
 export interface LocalBranch { name: string; is_head: boolean; upstream: string | null; ahead: number; behind: number; gone: boolean; sha: string; time: number; subject: string }
 export interface RemoteBranch { full_name: string; name: string; sha: string; time: number; subject: string }
@@ -74,6 +74,7 @@ export const api = {
   checkout: (repo: string, name: string) => invoke<void>("checkout", { repo, name }),
   checkoutRemote: (repo: string, remoteBranch: string, localName: string) =>
     invoke<void>("checkout_remote", { repo, remoteBranch, localName }),
+  incomingShas: (repo: string) => invoke<string[]>("incoming_shas", { repo }),
   graph: (repo: string, limit?: number) => invoke<Commit[]>("get_graph", { repo, limit }),
   commitDetails: (repo: string, sha: string) => invoke<CommitDetails>("commit_details", { repo, sha }),
 
